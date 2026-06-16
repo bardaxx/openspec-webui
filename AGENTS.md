@@ -75,3 +75,13 @@ Use this layer when a PRD or epic would otherwise become one oversized OpenSpec 
 | Roadmap template and checklists | `.agents/skills/openspec-roadmap/REFERENCE.md` |
 
 @RTK.md
+
+## Cursor Cloud specific instructions
+
+OpenSpec WebUI is a single Node.js/TypeScript product: a Fastify server (`src/`) that serves a prebuilt Svelte frontend (`frontend/`). Requires Node >= 20 (Node 22 is present). Package manager is npm; dependencies are refreshed automatically on startup via `npm install`.
+
+- Standard commands live in `package.json` scripts and the README "Development" section: `npm run dev`, `npm run build`, `npm test`, `npm run typecheck`. There is no separate lint script — `npm run typecheck` (tsc + svelte-check) is the lint/type gate.
+- Run the dev server with `npm run dev -- --host 0.0.0.0 --port 3001 --no-open`. It first does a one-off `vite build`, then watches frontend (rebuilds `dist-frontend`) and restarts the server on `src/` changes. The startup banner always prints `http://127.0.0.1:3001` even when `--host`/`--port` are overridden; trust the flags you passed.
+- After frontend edits, refresh the browser manually (no HMR; the dev server serves the built `dist-frontend`).
+- The server auto-loads any OpenSpec project found at the launch directory (`/workspace` has an `openspec/` folder → "Workspace" project with specs). To add another project via the UI, its path must contain an `openspec/` subdirectory (with `config.yaml`/`changes/`/`specs/`); the bundled `test-openspec/` fixture is laid out without that wrapper, so it is used by parser unit tests, not as a directly addable UI project.
+- Known: `npm test` has one pre-existing failing test, `frontend/src/lib/components/layout/validationPanel.test.ts` ("Dashboard Tasks card uses the shared task-progress icon variant helper"), which asserts an exact import string that is now stale (source imports `{ getTaskProgressIconVariant, type BadgeVariant }`). 273/274 pass; this failure is unrelated to environment setup.
